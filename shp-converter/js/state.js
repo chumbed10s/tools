@@ -1,6 +1,7 @@
 // Paletas, constantes y estado compartido entre módulos.
 export const LPLT=['#ff6b6b','#ffd43b','#69db7c','#4dabf7','#ffa94d','#cc5de8','#63e6be','#f783ac'];
-export const CPLT=['#2ecc71','#f1c40f','#e67e22','#e74c3c','#9b59b6','#3498db','#1abc9c','#e91e63'];
+export const CPLT=['#b30000','#e60000','#ff4d00','#ffa500','#ffd400','#8fd400','#00a800','#006633'];
+export function classColor(i,n){return CPLT[n<=1?CPLT.length-1:Math.round(i*(CPLT.length-1)/(n-1))];}
 export const WGS84_PRJ='GEOGCS["GCS_WGS_1984",DATUM["D_WGS_1984",SPHEROID["WGS_1984",6378137.0,298.257223563]],PRIMEM["Greenwich",0.0],UNIT["Degree",0.0174532925199433]]';
 export const COL_W=78;
 export const DAYS=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
