@@ -313,7 +313,7 @@
         <div class="panel-controls">
           <div class="zona-stepper">
             <span>Cantidad de zonas</span>
-            <select id="fertCount"><option value="3">3</option><option value="4">4</option><option value="5" selected>5</option></select>
+            <select id="fertCount"><option value="3">3</option><option value="4">4</option><option value="5" selected>5</option><option value="6">6</option></select>
           </div>
         </div>
       </div>
@@ -498,7 +498,7 @@ function copyRaw(value, mode, decimals, btn){
   });
 }
 
-const MAX_ZONAS = 5;
+const MAX_ZONAS = 6;
 let siembraCount = 5, fertCount = 5, separationCm = 52.5;
 const siembraZonas = Array.from({length: MAX_ZONAS}, () => ({m: 0, ha2: 0, haZona: 0}));
 const fertZonas = Array.from({length: MAX_ZONAS}, () => ({kgha: 0, haZona: 0}));
