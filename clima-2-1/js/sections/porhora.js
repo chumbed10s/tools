@@ -11,7 +11,7 @@ import {deltaTSeries,inversionSeries,frostByDay} from '../agro/meteo.js';
 import {mountChart} from '../charts.js';
 import {countUpAll} from '../anim.js';
 import {icon,weatherIconSVG,wmoLabel,hourRow,wireHourRows,wireDataGroups,emptyState} from './common.js';
-import {wind as fmtWind,rain,cardinal} from '../format.js';
+import {wind as fmtWind,rainSpread,cardinal} from '../format.js';
 
 export const label='Por hora';
 export const navIcon='clock';
@@ -63,8 +63,11 @@ function metrics(){
     rain:{
       label:'Precipitación',unit:'mm · %',
       build:(h,ds,de)=>[
-        {type:'bar',label:'Lluvia (mm)',data:h.precipitation.slice(ds,de),
+        {type:'bar',label:h.precip_typical?'Lluvia típica (mm)':'Lluvia (mm)',data:(h.precip_typical||h.precipitation).slice(ds,de),
           backgroundColor:'#6366f180',borderRadius:4,barPercentage:.5,yAxisID:'y',order:2},
+        ...(h.precip_max?[{type:'line',label:'Máx. entre modelos (mm)',data:h.precip_max.slice(ds,de),
+          borderColor:'#6366f1',borderDash:[4,3],borderWidth:1.5,backgroundColor:'transparent',fill:false,
+          tension:.35,pointRadius:0,yAxisID:'y',order:3}]:[]),
         {type:'line',label:'Prob. lluvia (%)',data:h.precipitation_probability.slice(ds,de),
           borderColor:'#6366f1',backgroundColor:'transparent',fill:false,tension:.35,
           pointRadius:2,pointBackgroundColor:'#6366f1',yAxisID:'y1',order:1},
@@ -181,7 +184,7 @@ export function render(el){
       </div>
       <div class="pday-page-summary">
         <span>${wmoLabel(repCode)}</span>
-        <span>${icon('cloud-rain',{size:11})} ${Math.round(maxProb)}% · ${rain(rainSum)}</span>
+        <span title="Lluvia típica (mediana de varios modelos) y rango entre el modelo que menos y el que más pronostica">${icon('cloud-rain',{size:11})} ${Math.round(maxProb)}% · ${rainSpread(data._rainSpread?.[dateStr],rainSum)}</span>
         <span>${icon('wind',{size:11})} ráf ${fmtWind(maxGust)}</span>
       </div>
       <div class="pmetric-tabs">${mpills}</div>

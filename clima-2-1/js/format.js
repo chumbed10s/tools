@@ -36,6 +36,14 @@ export function rain(mm,{unit=true}={}){
 }
 export function rainUnitLabel(){return S().rainUnit==='in'?'in':'mm';}
 
+// Lluvia del día con rango entre modelos: "28 mm (7–98)". Si el rango es
+// despreciable (modelos de acuerdo) o no hay datos de dispersión, solo el valor.
+export function rainSpread(sp,fallbackMm){
+  if(!sp)return rain(fallbackMm);
+  if(sp.max-sp.min<1)return rain(sp.typical);
+  return `${rain(sp.typical)} (${rain(sp.min,{unit:false})}–${rain(sp.max,{unit:false})})`;
+}
+
 // ── Hora / fecha ──
 export function fmtHour(iso){
   const t=iso instanceof Date?iso:new Date(iso);

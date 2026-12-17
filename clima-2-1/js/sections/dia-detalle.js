@@ -3,7 +3,7 @@
 // (flecha arriba/abajo) contra la hora anterior.
 import {activeData} from '../state.js';
 import {wmoLabel,wmoCategory} from '../weather.js';
-import {temp,wind,pct,rain,fmtHour,fmtDayLong} from '../format.js';
+import {temp,wind,pct,rain,rainSpread,fmtHour,fmtDayLong} from '../format.js';
 import {deltaTSeries,inversionSeries,frostByDay} from '../agro/meteo.js';
 import {mountChart} from '../charts.js';
 import {trendArrow} from '../anim.js';
@@ -30,7 +30,7 @@ export function render(el,{dayIdx}={}){
     metricTile({iconName:'arrow-up',tone:'sun',label:'Máxima',value:temp(d.temperature_2m_max[dayIdx])}),
     metricTile({iconName:'arrow-down',tone:'water',label:'Mínima',value:temp(d.temperature_2m_min[dayIdx])}),
     metricTile({iconName:'wind',tone:'neutral',label:'Viento máx',value:wind(d.wind_speed_10m_max[dayIdx]||0,{unit:false}),unit:'km/h'}),
-    metricTile({iconName:'droplet',tone:'water',label:'Lluvia total',value:rain(d.precipitation_sum[dayIdx]||0)}),
+    metricTile({iconName:'droplet',tone:'water',label:'Lluvia total',value:rainSpread(data._rainSpread?.[date],d.precipitation_sum[dayIdx]||0)}),
     metricTile({iconName:'snowflake',tone:'water',label:'Helada',value:frost&&frost.level!=='sin'?temp(frost.min):'Sin riesgo'}),
   ].join('');
 

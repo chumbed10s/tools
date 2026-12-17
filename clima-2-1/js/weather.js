@@ -18,17 +18,59 @@ const DAILY=['weather_code','temperature_2m_max','temperature_2m_min','apparent_
   'precipitation_sum','snowfall_sum','precipitation_probability_max','precipitation_hours',
   'wind_speed_10m_max','wind_gusts_10m_max','wind_direction_10m_dominant','et0_fao_evapotranspiration'];
 
+// Modelos independientes para estimar la dispersión de la lluvia diaria (best_match
+// es una mezcla de estos, así que no se cuenta aparte).
+const SPREAD_MODELS=['ecmwf_ifs025','gfs_seamless','icon_seamless','gem_seamless'];
+
+// Lluvia por modelo → por día y por hora {min,max,typical,n}. "typical" es la
+// mediana: el valor donde se concentra la mayoría de los modelos. Si falla, no
+// rompe el pronóstico principal.
+function spreadOf(vals){
+  vals=vals.filter(v=>v!=null).sort((a,b)=>a-b);
+  if(vals.length<2)return null;
+  const mid=vals.length>>1;
+  const typical=vals.length%2?vals[mid]:(vals[mid-1]+vals[mid])/2;
+  return {min:vals[0],max:vals[vals.length-1],typical,n:vals.length};
+}
+
+async function fetchRainSpread(lat,lon){
+  try{
+    const url=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}`
+      +`&daily=precipitation_sum&hourly=precipitation&models=${SPREAD_MODELS.join(',')}&timezone=auto&forecast_days=15`;
+    const res=await fetch(url);
+    if(!res.ok)return null;
+    const j=await res.json();
+    const day={},hour={};
+    j.daily.time.forEach((date,i)=>{
+      const sp=spreadOf(SPREAD_MODELS.map(m=>j.daily[`precipitation_sum_${m}`]?.[i]));
+      if(sp)day[date]=sp;
+    });
+    j.hourly.time.forEach((t,i)=>{
+      const sp=spreadOf(SPREAD_MODELS.map(m=>j.hourly[`precipitation_${m}`]?.[i]));
+      if(sp)hour[t]=sp;
+    });
+    return {day,hour};
+  }catch(_){return null;}
+}
+
 export async function fetchForecast(lat,lon){
   const url=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}`
     +`&current=${CURRENT.join(',')}`
     +`&hourly=${HOURLY.join(',')}`
     +`&daily=${DAILY.join(',')}`
     +`&timezone=auto&forecast_days=15&past_days=31&wind_speed_unit=kmh`;
-  const res=await fetch(url);
+  const [res,spread]=await Promise.all([fetch(url),fetchRainSpread(lat,lon)]);
   if(!res.ok)throw new Error('HTTP '+res.status);
   const data=await res.json();
   data._pastDays=31;
   data._forecastDays=15;
+  data._rainSpread=spread?.day||null;
+  if(spread){
+    const h=data.hourly;
+    h.precip_typical=h.time.map(t=>spread.hour[t]?.typical??null);
+    h.precip_min=h.time.map(t=>spread.hour[t]?.min??null);
+    h.precip_max=h.time.map(t=>spread.hour[t]?.max??null);
+  }
   return data;
 }
 

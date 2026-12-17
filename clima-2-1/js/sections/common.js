@@ -2,7 +2,7 @@
 import {icon} from '../ui-icons.js';
 import {weatherIconSVG} from '../icons.js';
 import {wmoLabel} from '../weather.js';
-import {wind as fmtWind,cardinal,round,temp,tempC,pct,rain} from '../format.js';
+import {wind as fmtWind,cardinal,round,temp,tempC,pct,rain,rainSpread} from '../format.js';
 import {GLOSSARY,openGlossary} from '../glossary.js';
 
 export {icon,weatherIconSVG,wmoLabel};
@@ -68,6 +68,12 @@ export function dataRow({iconName,color='#9d9da8',label,value,chip='',chipTone='
     <span class="hsheet-v">${value}</span>
     ${chip?`<span class="hsheet-chip${chipTone?` mc-${chipTone}`:''}">${chip}</span>`:''}
   </div>`;
+}
+
+// Spread de lluvia de la hora i (mediana y rango entre modelos), o null si no hay.
+export function hourRainSp(h,i){
+  const t=h.precip_typical?.[i];
+  return t==null?null:{typical:t,min:h.precip_min[i],max:h.precip_max[i]};
 }
 
 export function dataGroup(title,rows){
@@ -265,7 +271,7 @@ export function dataSheet(h,i,{dTSeries,invSeries,frost}={}){
     ].filter(Boolean))}
     ${dataGroup('Precipitación',[
       dr({iconName:'cloud-rain',color:'#6366f1',label:'Prob. lluvia',value:pct(h.precipitation_probability[i]),chip:rainProbB.label,chipTone:rainProbB.tone,term:'probLluvia'}),
-      dr({iconName:'cloud-rain',color:'#818cf8',label:'Precipitación',value:rain(mm),chip:rainMmB.label,chipTone:rainMmB.tone,term:'precipitacion'}),
+      dr({iconName:'cloud-rain',color:'#818cf8',label:'Precipitación',value:rainSpread(hourRainSp(h,i),mm),chip:rainMmB.label,chipTone:rainMmB.tone,term:'precipitacion'}),
     ])}
     ${dataGroup('Atmósfera',[
       dr({iconName:'gauge',color:'#8b5cf6',label:'Presión',value:`${round(h.pressure_msl[i])} hPa`,chip:pt.label,chipTone:pt.tone,term:'presion'}),
@@ -479,7 +485,7 @@ export function hourRow(h,i,{isNow=false,label=null,dTSeries,invSeries,frost}={}
           </span>
           <span class="rpill-mid">
             <span class="rpill-prob${rainHi?' hi':''}">${pct(h.precipitation_probability[i])}</span>
-            <span class="rpill-mm">${rain(h.precipitation[i]??0)}</span>
+            <span class="rpill-mm">${rain(h.precip_typical?.[i]??h.precipitation[i]??0)}</span>
           </span>
         </span>`:''}
         <span class="wpill">
